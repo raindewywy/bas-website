@@ -4067,8 +4067,24 @@ html:has(.ip-jump){scroll-padding-top:136px;}
 .it-lede-link{font-weight:600; color:#00738F; text-decoration:underline; text-underline-offset:3px;}
 .it-lede-link:hover{color:#063047;}
 .it-lede-link i{font-size:.75em; margin-left:2px;}
+.it-lede-link--plain{text-decoration:none;}
+.it-lede-link--plain:hover{text-decoration:none;}
 .it-bar-link i{font-size:11px;}
 .it-gbm{margin-top:20px;}
+.it-exchange--split{align-items:stretch;}
+.it-ex-main{display:flex; flex-direction:column;}
+.it-exch--ex{margin-top:28px;}
+.it-exch--ex li{align-items:center; transition:border-color .2s, box-shadow .2s, transform .2s;}
+.it-exch--ex li:hover{transform:translateY(-2px);}
+.it-exch--ex li > div{flex:1; min-width:0;}
+.it-exch--ex .it-ex-arrow{flex:none; width:36px; height:36px; line-height:1; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#EFF9FB; color:#00738F; font-size:13px; transition:background .2s, color .2s, transform .2s;}
+.it-exch--ex li:hover .it-ex-arrow{background:#00738F; color:#fff; transform:translateX(3px);}
+.it-ex-photo--side{margin:0; min-height:360px; position:relative;}
+.it-ex-photo.it-ex-photo--side img{position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; object-fit:cover; object-position:center 30%; transition:transform .6s ease;}
+.it-ex-photo--side:hover img{transform:scale(1.04);}
+@media (prefers-reduced-motion:reduce){ .it-exch--ex li, .it-ex-arrow, .it-ex-photo--side img{transition:none;} .it-exch--ex li:hover{transform:none;} .it-ex-photo--side:hover img{transform:none;} }
+.it-ex-photo{margin:0; border-radius:16px; overflow:hidden; background:#E8EEF0;}
+.it-ex-photo img{display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover;}
 .it-exch{display:grid; gap:12px;}
 .it-exch li{display:flex; gap:16px; padding:22px; border-radius:16px; background:#fff; border:1px solid #E3E9EB;}
 .it-cc{width:48px; height:48px; border-radius:50%; background:#EFF9FB; color:#00738F; display:flex; align-items:center; justify-content:center; flex:none; font:700 13px 'IBM Plex Mono',monospace;}
@@ -4105,14 +4121,28 @@ html:has(.ip-jump){scroll-padding-top:136px;}
 .it-foot a{color:#00738F; text-decoration:underline; text-underline-offset:2px; margin:0 .25em;}
 .it-foot{margin-top:28px; font-size:13.5px; line-height:1.7; color:#51636A; max-width:80ch;}
 
-.it-coord{max-width:1280px; margin:0 auto; padding:clamp(24px,3vw,40px); border-radius:20px; background:#F1F5F6; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px 40px;}
-.it-coord-person{display:flex; align-items:center; gap:16px; color:#063047;}
-.it-coord-person:hover{color:#00738F;}
-.it-coord-person img{width:72px; height:72px; border-radius:50%; object-fit:cover; object-position:center top; flex:none;}
-.it-coord-person > span{display:flex; flex-direction:column;}
-.it-coord-person small{font-size:13px; color:#51636A;}
-.it-coord-person b{font-size:18px; font-weight:700;}
-.it-coord-person > span > span{font-size:13.5px; color:#2A3639;}
+.it-coord{max-width:1280px; margin:0 auto; padding:clamp(28px,4vw,48px); border-radius:24px; background:#063047; color:#fff; display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,320px); align-items:center; gap:28px 56px; position:relative; overflow:hidden; overflow:clip;}
+.it-coord::after{content:""; position:absolute; right:-80px; top:-80px; width:260px; height:260px; border-radius:50%; border:40px solid rgba(250,195,21,.10); pointer-events:none;}
+.it-coord-main{min-width:0;}
+.it-coord-kicker{font-size:13px; font-weight:600; color:#FAC315;}
+.it-coord-h{margin-top:6px; display:flex; flex-direction:column; gap:4px; font-size:clamp(22px,2.4vw,28px); font-weight:700; line-height:1.25; color:#fff;}
+.it-coord-h small{font-size:14px; font-weight:500; line-height:1.5; color:#C9DCE3;}
+.it-coord-person{margin-top:24px; display:inline-flex; align-items:center; gap:16px; padding:10px 18px 10px 10px; border-radius:999px; background:rgba(255,255,255,.06); color:#fff; transition:background .2s;}
+.it-coord-person:hover{background:rgba(255,255,255,.12); color:#fff;}
+.it-coord-person img{width:64px; height:64px; border-radius:50%; object-fit:cover; object-position:center top; flex:none; box-shadow:0 0 0 3px #FAC315;}
+.it-coord-person > span{display:flex; flex-direction:column; min-width:0;}
+.it-coord-person b{font-size:17px; font-weight:700;}
+.it-coord-th{font-size:13.5px; color:#E3EEF2;}
+.it-coord-role{font-size:13px; color:#C9DCE3;}
+.it-coord-actions{display:grid; gap:12px; position:relative; z-index:1;}
+.it-coord-btn{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:10px 22px; border-radius:14px; font-weight:700; font-size:15px; transition:background .2s, color .2s, border-color .2s;}
+.it-coord-btn--primary{justify-content:center; background:#FAC315; color:#063047;}
+.it-coord-btn--primary:hover{background:#FFD54F; color:#063047;}
+.it-coord-btn--ghost{border:1.5px solid rgba(255,255,255,.35); color:#fff;}
+.it-coord-btn--ghost:hover{border-color:#fff; background:rgba(255,255,255,.08); color:#fff;}
+.it-coord-btn--ghost small{color:#C9DCE3;}
+.it-coord-btn i{font-size:14px;}
+@media (max-width:760px){ .it-coord{grid-template-columns:1fr;} .it-coord-person{border-radius:16px;} }
 
 /* =========================================================================
    Sustainability & Green Office (sustainability.html) — .su-*
