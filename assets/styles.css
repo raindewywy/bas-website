@@ -4660,6 +4660,10 @@ html:has(.ip-jump){scroll-padding-top:136px;}
 /* Student Life: แผนที่ที่พัก */
 .sl-map{margin:28px 0 0; border-radius:16px; overflow:hidden; border:1px solid #E3E9EB; background:#fff;}
 .sl-map img{display:block; width:100%; height:auto;}
+.ct-map-h{margin-top:40px; display:flex; flex-direction:column; gap:2px; font-size:20px; font-weight:700; color:#063047;}
+.ct-map-h small{font-size:13.5px; font-weight:500; color:#51636A;}
+.ct-campus-map{margin-top:16px;}
+.ct-campus-map a{display:block;}
 .sl-fac-d b{color:#063047;}
 .sl-act-d b{color:#063047;}
 .ct-travel-price{display:flex; align-items:center; gap:8px; font-weight:700; color:#00738F !important; margin-top:auto;}
