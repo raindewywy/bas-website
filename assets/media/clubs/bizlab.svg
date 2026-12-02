@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="BIZLAB Business Lab">
+  <circle cx="100" cy="100" r="100" fill="#fff"/>
+  <!-- flask -->
+  <g fill="none" stroke="#2F9C92" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="78" y="22" width="42" height="9" rx="3"/>
+    <path d="M85 31 V54 L58 108 Q55 118 66 118 H132 Q143 118 140 108 L113 54 V31"/>
+  </g>
+  <!-- molecule network -->
+  <g stroke="#7FC9C2" stroke-width="1.6" fill="none">
+    <path d="M96 47 L103 57 L95 63 L106 70 L90 77 L77 90 L90 100 L98 110 L110 100 L118 103 L118 93 L126 110 M90 100 L72 107 M103 57 L106 70"/>
+  </g>
+  <g>
+    <circle cx="96" cy="47" r="4" fill="#E9465A"/>
+    <circle cx="103" cy="57" r="3.6" fill="#F2C230"/>
+    <circle cx="95" cy="63" r="3.6" fill="#3E7BD1"/>
+    <circle cx="106" cy="70" r="3.8" fill="#E9465A"/>
+    <circle cx="90" cy="77" r="3.6" fill="#F2C230"/>
+    <circle cx="77" cy="90" r="3.8" fill="#F08A2C"/>
+    <circle cx="90" cy="100" r="4.2" fill="#E9465A"/>
+    <circle cx="98" cy="110" r="3.8" fill="#3E7BD1"/>
+    <circle cx="110" cy="100" r="3.8" fill="#54B25C"/>
+    <circle cx="118" cy="103" r="3.8" fill="#E9465A"/>
+    <circle cx="118" cy="93" r="3.4" fill="#3E7BD1"/>
+    <circle cx="126" cy="110" r="3.6" fill="#8E4FA8"/>
+    <circle cx="72" cy="107" r="3.4" fill="#EC6FA6"/>
+  </g>
+  <!-- growth arrow -->
+  <g fill="none" stroke="#2F9C92" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M84 80 L100 96 L146 40"/>
+    <path d="M128 37 L150 34 L148 56"/>
+  </g>
+  <!-- wordmark -->
+  <g font-family="'Arial Rounded MT Bold','Nunito','IBM Plex Sans',Arial,sans-serif" font-weight="800" font-size="34" text-anchor="middle">
+    <text x="49" y="157" fill="#3E7BD1">B</text>
+    <text x="69" y="157" fill="#F2C230">I</text>
+    <text x="88" y="157" fill="#E9465A">Z</text>
+    <text x="110" y="157" fill="#F08A2C">L</text>
+    <text x="132" y="157" fill="#54B25C">A</text>
+    <text x="155" y="157" fill="#8E4FA8">B</text>
+  </g>
+  <text x="100" y="172" text-anchor="middle" font-family="'IBM Plex Sans',Arial,sans-serif" font-weight="700" font-size="10" letter-spacing="2" fill="#F08A2C">BUSINESS LAB</text>
+</svg>

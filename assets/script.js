@@ -1,3 +1,49 @@
+/* ศิษย์เก่าที่โดดเด่น — ข้อมูลจาก window.BAS_ALUMNI
+   - การ์ดโปรไฟล์ (คนที่มี quote): รูป · ชื่อ · รุ่น/เอก · ตำแหน่ง · quote
+   - การ์ดคลิป: ภาพปกคลิป แล้วรายละเอียดด้านล่าง — ชื่อ · เอกที่เรียน · ตำแหน่งงาน
+   ใช้ใน student-life.html ([data-alumni-profiles], [data-alumni-videos]) และ program-detail.html */
+(function(){
+  var KICKER = {
+    "bba-international-business": "B.B.A. International Business",
+    "bba-marketing": "B.B.A. Marketing",
+    "bba-finance": "B.B.A. Finance",
+    "bba-hospitality": "B.B.A. Tourism & Hotel",
+    "bba-social-enterprise": "B.B.A. Social Enterprise",
+    "mba": "M.B.A."
+  };
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function row(en, th, val){ return val ? '<div><dt lang="en">' + en + '</dt><dd>' + val + '</dd></div>' : ''; }
+  function details(a, useEn){
+    var main = useEn && a.name_en ? a.name_en : a.name;
+    var subParts = [useEn && a.name_en ? a.name : ""].filter(Boolean);
+    var name = esc(main) + (subParts.length ? '<small>' + esc(subParts.join(" · ")) + '</small>' : '');
+    return '<dl class="sl-alum-dl"><div class="sl-alum-name"><dt class="sr-only" lang="en">Name</dt><dd>' + name + '</dd></div>' + row("Major", "เอกที่เรียน", esc(a.major)) + row("Position", "ตำแหน่งงาน", esc(a.role)) + '</dl>';
+  }
+  window.BAS_renderAlumniProfile = function(a){
+    var title = a.name_en || a.name;
+    return '<li class="sl-alum-card">' +
+      '<img src="' + esc(a.img) + '" alt="' + esc(title) + '" loading="lazy" decoding="async">' +
+      '<div class="sl-alum-body">' + details(a, true) +
+      '<blockquote lang="en">' + esc(a.quote) + '</blockquote></div></li>';
+  };
+  window.BAS_renderAlumniVideo = function(a){
+    return '<li class="sl-vid-card"><a class="sl-vid" href="https://www.youtube.com/watch?v=' + encodeURIComponent(a.video) + '" target="_blank" rel="noopener">' +
+      '<span class="sl-vid-media"><img src="assets/media/alumni/yt-' + esc(a.video) + '.jpg" alt="" loading="lazy" decoding="async"><span class="sl-vid-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span></span>' +
+      '<span class="sl-vid-body">' + (KICKER[a.slug] ? '<span class="sl-vid-k" lang="en">' + esc(KICKER[a.slug]) + '</span>' : '') + '</span>' +
+      '<span class="sr-only"> (วิดีโอ YouTube ' + esc(a.name) + ' เปิดในแท็บใหม่)</span></a>' +
+      '<div class="sl-vid-info">' + details(a) + '</div></li>';
+  };
+  window.BAS_renderAlumniDetails = details;
+  function fill(){
+    var all = window.BAS_ALUMNI || [];
+    var p = document.querySelector("[data-alumni-profiles]");
+    if(p) p.innerHTML = all.filter(function(a){ return a.quote; }).map(window.BAS_renderAlumniProfile).join("");
+    var v = document.querySelector("[data-alumni-videos]");
+    if(v) v.innerHTML = all.filter(function(a){ return a.video; }).map(window.BAS_renderAlumniVideo).join("");
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", fill); else fill();
+})();
+
 // BAS SWU -- shared interactions
 (function(){
   "use strict";
@@ -838,17 +884,16 @@
     var alumniBox = root.querySelector("[data-p-alumni]");
     var alumniList = root.querySelector("[data-p-alumni-list]");
     var alumniCards = root.querySelector("[data-p-alumni-cards]");
-    if(alumniBox && alumniCards && program.alumni_profiles && program.alumni_profiles.length){
-      alumniCards.innerHTML = program.alumni_profiles.map(function(a){
-        return '<li class="sl-alum-card"><img src="' + escHtml(a.img) + '" alt="' + escHtml(a.name) + '" loading="lazy" decoding="async"><div class="sl-alum-body"><h3 lang="en">' + escHtml(a.name) + '</h3>' +
-          (a.th ? '<p class="sl-alum-th">' + escHtml(a.th) + '</p>' : '') + '<p class="sl-alum-role" lang="en">' + escHtml(a.role) + '</p><blockquote lang="en">' + escHtml(a.quote) + '</blockquote></div></li>';
-      }).join("");
+    var progAlumni = [];
+    if(alumniBox && alumniCards && progAlumni.length && window.BAS_renderAlumniProfile){
+      alumniCards.innerHTML = progAlumni.map(window.BAS_renderAlumniProfile).join("");
       alumniCards.hidden = false;
       alumniBox.hidden = false;
     }
     if(alumniBox && alumniList && program.alumni_videos && program.alumni_videos.length){
       alumniList.innerHTML = program.alumni_videos.map(function(v){
-        return '<div class="pd-alumni-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '" title="' + escHtml(v.t) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+        var al = (window.BAS_ALUMNI || []).filter(function(a){ return a.video === v.id; })[0];
+        return '<div class="pd-alumni-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '" title="' + escHtml(v.t) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' + (al && window.BAS_renderAlumniDetails ? '<div class="sl-vid-info pd-alumni-info">' + window.BAS_renderAlumniDetails(al) + '</div>' : '');
       }).join("");
       alumniBox.hidden = false;
     }
