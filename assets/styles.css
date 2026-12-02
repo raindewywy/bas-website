@@ -3084,6 +3084,8 @@ main.hp{display:block; outline:none;}
 .hp-stat-en{font:500 12px var(--font-en); color:var(--muted);}
 @media (min-width:600px){ .hp .hp-stats{grid-template-columns:repeat(3, minmax(0,1fr));} }
 @media (min-width:1080px){ .hp .hp-stats{grid-template-columns:repeat(6, minmax(0,1fr));} }
+.hp .hp-stats-title{margin-top:56px;}
+.hp .hp-stats-title + .hp-stats{margin-top:20px;}
 
 /* ---- 7 · Dean + 4D policy --------------------------------------------------- */
 .hp .hp-dean-row{display:flex; flex-wrap:wrap; gap:24px; align-items:stretch;}
@@ -3091,8 +3093,10 @@ main.hp{display:block; outline:none;}
 .hp-ring--dean{width:340px; height:340px; border:1px solid rgba(88,201,228,.25); top:-150px; right:-150px;}
 .hp .hp-dean-title{font-size:26px; font-weight:700; margin-top:10px; color:#fff; letter-spacing:0;}
 .hp-arch{width:min(100%,240px); aspect-ratio:4/5; margin-top:24px; padding:5px; border-radius:999px 999px 6px 6px; background:#1A8FA8;}
-.hp-arch-inner{width:100%; height:100%; border-radius:999px 999px 3px 3px; overflow:hidden; background:#E8EEF0;}
-.hp-arch-inner img{width:100%; height:100%; object-fit:cover; object-position:center top; display:block;}
+.hp-arch-inner{display:block; width:100%; height:100%; border-radius:999px 999px 3px 3px; overflow:hidden; background:#E8EEF0;}
+.hp-arch-inner img{width:100%; height:100%; object-fit:cover; object-position:center top; display:block; transition:transform .3s;}
+a.hp-arch{display:block;}
+a.hp-arch:hover .hp-arch-inner img{transform:scale(1.03);}
 .hp .hp-dean-name{font-size:19px; font-weight:600; margin-top:18px;}
 .hp-dean-name a{color:#fff;}
 .hp-dean-name a:hover{color:#fff; text-decoration:underline; text-underline-offset:4px;}
@@ -3337,6 +3341,12 @@ main.hp{display:block; outline:none;}
 .pd-note[hidden]{display:none;}
 .pd-careers{margin:20px 0 0; padding:0; list-style:none; display:grid; gap:10px;}
 .pd-careers li{display:flex; align-items:center; gap:14px; padding:16px 18px; border-radius:12px; background:#EFF9FB; font-size:15.5px; font-weight:600; color:#063047;}
+.pd-alumni{margin-top:32px;}
+.pd-alumni-h{display:flex; flex-direction:column; gap:2px; font-size:18px; font-weight:700; color:#063047;}
+.pd-alumni-h small{font-size:13px; font-weight:500; color:var(--muted);}
+.pd-alumni-list{margin-top:14px; display:grid; gap:14px;}
+.pd-alumni-vid{position:relative; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#063047;}
+.pd-alumni-vid iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
 .pd-career-ico{width:32px; height:32px; border-radius:50%; background:#fff; color:#00738F; display:flex; align-items:center; justify-content:center; flex:none; font-size:13px;}
 
 
@@ -3684,6 +3694,7 @@ a.fd-stat b{font-size:20px;}
 .pg-adv-head-name{font-size:14px; color:#2A3639; margin:0;}
 .pg-adv-head-name a{font-weight:600; color:#00738F;}
 .pg-adv-head-name a:hover{color:#063047;}
+.pg-adv-head-th{display:block; font-size:12.5px; color:#51636A;}
 .pg-adv-mail{display:flex; align-items:center; gap:10px; height:44px; padding:0 16px; border-radius:12px; background:#EFF9FB; color:#00738F; font-size:14px; font-weight:600; transition:background-color .2s, color .2s;}
 .pg-adv-mail:hover{background:#DDF2F7; color:#063047;}
 /* ลิงก์ไปที่ปรึกษานิสิตชั้นปี 1–4 (contact.html#advisors) ในการ์ดภาควิชา */
@@ -3940,6 +3951,8 @@ html:has(.ip-jump){scroll-padding-top:136px;}
 .ct-adv-major li:last-child{border-bottom:0;}
 .ct-adv-name{font-size:14.5px; font-weight:700; color:#0F1719;}
 .ct-adv-name:hover{color:#00738F;}
+.ct-adv-name{display:flex; flex-direction:column;}
+.ct-adv-name small{font-size:12.5px; font-weight:500; color:#51636A;}
 .ct-adv-codes{justify-self:end; font:600 12px 'IBM Plex Sans',sans-serif; color:#51636A; white-space:nowrap;}
 .ct-adv-mail{grid-column:1 / -1; font-size:13px; color:#00738F; word-break:break-all;}
 .ct-adv-mail:hover{color:#063047; text-decoration:underline;}
@@ -4656,7 +4669,7 @@ html:has(.ip-jump){scroll-padding-top:136px;}
 .hp .hp-acad-th{margin-top:0;}
 .hp .hp-ncard-title{-webkit-line-clamp:unset; max-height:none; display:block; overflow:visible;}
 .hp-svc-cue, .hp-acad-cue, .hp-link, .hp-link-line{flex-wrap:wrap; column-gap:6px;}
-.hp .hp-btn--block{height:auto; min-height:48px; padding:10px 18px; white-space:normal; flex-wrap:wrap; column-gap:6px;}
+.hp .hp-btn--block{height:auto; min-height:48px; padding:10px 18px; white-space:normal; flex-wrap:wrap; column-gap:6px; row-gap:0; line-height:1.35;}
 html:not(:has(.ip-jump)) :where(section[id], #tuition, #scholarships){scroll-margin-top:76px;}
 
 /* ข่าวหน้าแรก: ปุ่มหมวดยืดเต็มความกว้าง ขอบขวาตรงกับกล่องข่าว */

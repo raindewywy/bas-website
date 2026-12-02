@@ -834,6 +834,16 @@
       }).join("");
     }
 
+    // ศิษย์เก่าที่โดดเด่น — คลิป Inspiring Alumni จากช่อง YouTube คณะ (program.alumni_videos)
+    var alumniBox = root.querySelector("[data-p-alumni]");
+    var alumniList = root.querySelector("[data-p-alumni-list]");
+    if(alumniBox && alumniList && program.alumni_videos && program.alumni_videos.length){
+      alumniList.innerHTML = program.alumni_videos.map(function(v){
+        return '<div class="pd-alumni-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '" title="' + escHtml(v.t) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+      }).join("");
+      alumniBox.hidden = false;
+    }
+
     // ค่าเล่าเรียน — program.fee { amount, unit, note, src } · ป.ตรีเก็บรายภาค (8 ภาค), บัณฑิตศึกษาเหมาจ่ายตลอดหลักสูตร
     var feeSec = root.querySelector("#tuition");
     if(feeSec){
