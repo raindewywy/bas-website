@@ -837,6 +837,15 @@
     // ศิษย์เก่าที่โดดเด่น — คลิป Inspiring Alumni จากช่อง YouTube คณะ (program.alumni_videos)
     var alumniBox = root.querySelector("[data-p-alumni]");
     var alumniList = root.querySelector("[data-p-alumni-list]");
+    var alumniCards = root.querySelector("[data-p-alumni-cards]");
+    if(alumniBox && alumniCards && program.alumni_profiles && program.alumni_profiles.length){
+      alumniCards.innerHTML = program.alumni_profiles.map(function(a){
+        return '<li class="sl-alum-card"><img src="' + escHtml(a.img) + '" alt="' + escHtml(a.name) + '" loading="lazy" decoding="async"><div class="sl-alum-body"><h3 lang="en">' + escHtml(a.name) + '</h3>' +
+          (a.th ? '<p class="sl-alum-th">' + escHtml(a.th) + '</p>' : '') + '<p class="sl-alum-role" lang="en">' + escHtml(a.role) + '</p><blockquote lang="en">' + escHtml(a.quote) + '</blockquote></div></li>';
+      }).join("");
+      alumniCards.hidden = false;
+      alumniBox.hidden = false;
+    }
     if(alumniBox && alumniList && program.alumni_videos && program.alumni_videos.length){
       alumniList.innerHTML = program.alumni_videos.map(function(v){
         return '<div class="pd-alumni-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '" title="' + escHtml(v.t) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';

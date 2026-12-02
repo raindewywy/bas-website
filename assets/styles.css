@@ -3462,6 +3462,13 @@ a.hp-arch:hover .hp-arch-inner img{transform:scale(1.03);}
 .pg-grad-link--dark:hover{background:#054966; border-color:#054966; color:#fff;}
 .pg-grad-link--dark small{color:rgba(255,255,255,.8);}
 .pg-grad-link--dark i{color:#58C9E4;}
+.pg-abroad{margin-top:32px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px;}
+.pg-abroad-card{display:flex; flex-direction:column; gap:10px; padding:24px; border-radius:16px; background:#fff; border:1px solid #E3E9EB;}
+.pg-abroad-card h3{display:flex; flex-direction:column; font-size:19px; font-weight:700; color:#063047;}
+.pg-abroad-card h3 small{font-size:13px; font-weight:500; color:#51636A;}
+.pg-abroad-card p{font-size:14.5px; line-height:1.6; color:#2A3639;}
+.pg-abroad-card ul{margin:0; padding-left:18px; font-size:14px; color:#063047; display:grid; gap:4px;}
+.pg-abroad-card .pd-all{margin-top:auto; padding-top:6px;}
 .pg-steps{margin:36px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px;}
 .pg-steps li{padding:28px 26px; border-radius:16px; background:#EFF9FB; border-top:4px solid #00B3C9;}
 .pg-steps span{font:700 40px/1 'IBM Plex Sans',sans-serif; color:#00738F;}
@@ -4055,11 +4062,23 @@ html:has(.ip-jump){scroll-padding-top:136px;}
 .it-bar-1 .it-bar-n{color:#FAC315;}
 .it-bar p + p{font-size:14.5px; font-weight:600; color:#063047; margin-top:8px;}
 .it-bar-1 p + p{color:#fff;}
+.it-bar-link{display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px; font-size:13.5px; font-weight:600; line-height:1.45; color:#00738F; text-decoration:underline; text-underline-offset:3px;}
+.it-bar-link:hover{color:#063047;}
+.it-lede-link{font-weight:600; color:#00738F; text-decoration:underline; text-underline-offset:3px;}
+.it-lede-link:hover{color:#063047;}
+.it-lede-link i{font-size:.75em; margin-left:2px;}
+.it-bar-link i{font-size:11px;}
 .it-gbm{margin-top:20px;}
 .it-exch{display:grid; gap:12px;}
 .it-exch li{display:flex; gap:16px; padding:22px; border-radius:16px; background:#fff; border:1px solid #E3E9EB;}
 .it-cc{width:48px; height:48px; border-radius:50%; background:#EFF9FB; color:#00738F; display:flex; align-items:center; justify-content:center; flex:none; font:700 13px 'IBM Plex Mono',monospace;}
 .it-exch h3{font:700 17px 'IBM Plex Sans',sans-serif; letter-spacing:normal; color:#063047;}
+.it-exch h3 a{color:inherit; text-decoration:none;}
+.it-exch h3 a:hover{color:#00738F;}
+.it-exch li:has(h3 a){position:relative; transition:border-color .2s, box-shadow .2s;}
+.it-exch li:has(h3 a):hover{border-color:#9FD3DE; box-shadow:0 6px 18px rgba(6,48,71,.08);}
+.it-exch h3 a::after{content:""; position:absolute; inset:0; border-radius:16px;}
+.it-exch h3 a:focus-visible::after{outline:2px solid #00738F; outline-offset:2px;}
 .it-exch-c{font-size:13px; font-weight:600; color:#00738F; margin-top:2px;}
 .it-exch-d{font-size:14.5px; line-height:1.65; color:#51636A; margin-top:6px;}
 
@@ -4695,3 +4714,15 @@ html:not(:has(.ip-jump)) :where(section[id], #tuition, #scholarships){scroll-mar
   .hp-news--single .hp-ncard.is-feature .hp-ncard-media{flex:0 0 48%; aspect-ratio:16/9;}
   .hp-news--single .hp-ncard.is-feature .hp-ncard-body{justify-content:center; flex:1;}
 }
+
+/* Alumni profile cards (student-life #alumni, programme detail) */
+.sl-alum-cards{margin:28px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:20px;}
+.sl-alum-card{display:grid; grid-template-columns:minmax(0,160px) 1fr; gap:18px; align-items:start; padding:18px; border-radius:16px; background:#fff; border:1px solid #E3E9EB;}
+.sl-alum-card img{width:100%; aspect-ratio:3/4; object-fit:cover; object-position:center top; border-radius:12px; background:#E8EAEC;}
+.sl-alum-body h3{font-size:18px; font-weight:700; color:#063047;}
+.sl-alum-th{margin-top:2px; font-size:13px; color:#51636A;}
+.sl-alum-role{margin-top:6px; font-size:14px; font-weight:600; color:#00738F;}
+.sl-alum-body blockquote{margin:12px 0 0; font-size:14.5px; line-height:1.6; color:#2A3639;}
+@media (max-width:480px){ .sl-alum-card{grid-template-columns:1fr;} .sl-alum-card img{aspect-ratio:4/3;} }
+.pd-alumni-cards{margin-top:14px; grid-template-columns:1fr;}
+.pd-alumni-cards .sl-alum-card{grid-template-columns:minmax(0,120px) 1fr;}
