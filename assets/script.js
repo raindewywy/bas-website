@@ -734,7 +734,7 @@
           '<p class="pg-card-desc">' + escHtml(p.summary) + '</p>' +
           (p.majors ? '<p class="pg-card-desc"><b>' + p.majors.length + ' วิชาเอก:</b> ' + escHtml(p.majors.join(" / ")) + '</p>' : '') +
           '<div class="pg-card-foot">' +
-            '<span class="pg-card-cue">' + (ext ? 'ไปเว็บไซต์หลักสูตร <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>' : 'ดูรายละเอียดหลักสูตร <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>') + '</span>' +
+            '<span class="pg-card-cue">' + (ext ? 'ไปเว็บไซต์หลักสูตร <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>' : '<span lang="en">More Details</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>') + '</span>' +
             '<span class="pg-card-lang"><i class="fa-solid fa-language" aria-hidden="true"></i>' + escHtml(enOr(p.language, p.language_en)) + '</span>' +
           '</div>' +
         '</div></a>';
