@@ -46,12 +46,14 @@ requirement.docx/.pdf     ข้อกำหนดรอบปรับปรุ
 
 | ตัวแปร | ใช้ที่ | หมายเหตุ |
 |---|---|---|
-| `BAS_PROGRAMS` | programs, program-detail | `slug` ต้องมีรูป `assets/media/program-<slug>.jpg` |
+| `BAS_PROGRAMS` | programs, program-detail, admissions `#tuition` (`fee`) | `slug` ต้องมีรูป `assets/media/program-<slug>.jpg` |
 | `BAS_PROGRAM_DEPT` | program-detail | slug → ภาควิชา |
 | `BAS_NEWS`, `BAS_NEWS_CATS` | news, news-detail | `url` ว่าง = ไม่มีปุ่มไปข่าวต้นทาง |
 | `BAS_PEOPLE` | profile, program-detail | `id` = ชื่อไฟล์ CV ใน `assets/cv/` · field ที่ว่างจะไม่แสดง |
 | `BAS_DIRECTORY`, `BAS_DEPTS` | faculty | `id` ต้องตรงกับ `BAS_PEOPLE` |
-| `BAS_DEPT_HEADS`, `BAS_LEADERSHIP` | program-detail | กล่องหัวหน้าภาควิชา (จับคู่ด้วยอีเมล) |
+| `BAS_DEPT_HEADS` | program-detail, programs `#advisors`, leadership `#heads` | เก็บแค่ `pid` หัวหน้า — ชื่อ/รูป/อีเมลดึงจาก `BAS_PEOPLE` |
+| `BAS_EXEC` | leadership, contact `#topics` | ลำดับรองคณบดี/ผู้ช่วยคณบดี (id ใน `BAS_PEOPLE`) · ใน contact ระบุคนด้วย `data-exec="<id>"` |
+| `BAS_TCAS` | admissions `#tcas`, faq, alt ภาพหน้าแรก | จำนวนรับแต่ละรอบ — ยอดรวมคำนวณอัตโนมัติ |
 | `BAS_STAFF`, `BAS_STAFF_UNITS` | staff-deans-office | |
 | `BAS_PARTNERS` | index | แผนที่พันธมิตรหน้าแรก |
 | `BAS_CLUBS` | student-life `#clubs` | `desc`/`img`/`href` ว่าง = ไม่แสดงส่วนนั้น |

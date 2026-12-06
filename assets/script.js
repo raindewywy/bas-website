@@ -44,6 +44,98 @@
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", fill); else fill();
 })();
 
+/* ข้อมูลที่ใช้หลายหน้า — render จาก assets/data.js ที่เดียว เพื่อไม่ต้องแก้ซ้ำหลายไฟล์
+   - ผู้บริหาร (BAS_EXEC + BAS_PEOPLE): leadership.html กลุ่มรองคณบดี/ผู้ช่วยคณบดี/หัวหน้าภาควิชา, contact.html #topics
+   - หัวหน้าภาควิชา (BAS_DEPT_HEADS + BAS_DEPTS): programs.html #advisors, leadership.html #heads
+   - ค่าเล่าเรียน (BAS_PROGRAMS[].fee): admissions.html #tuition
+   - จำนวนรับ TCAS (BAS_TCAS): admissions.html #tcas, faq.html, alt ภาพในหน้าแรก */
+(function(){
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  // ชื่อไทยแบบย่อ: ผู้ช่วยศาสตราจารย์ ดร. → ผศ.ดร.
+  window.BAS_thShort = function(th){
+    return String(th || "").replace(/^ผู้ช่วยศาสตราจารย์\s*/, "ผศ.").replace(/^รองศาสตราจารย์\s*/, "รศ.").replace(/^ศาสตราจารย์\s*/, "ศ.");
+  };
+  function person(id){ return (window.BAS_PEOPLE || []).filter(function(p){ return p.id === id; })[0]; }
+  function num(n){ return Number(n).toLocaleString("en-US"); }
+  function headIds(){
+    var H = window.BAS_DEPT_HEADS || {};
+    return (window.BAS_DEPTS || []).filter(function(d){ return H[d.key]; }).map(function(d){ return { dept: d, id: H[d.key].pid }; });
+  }
+  function ldCard(p){
+    return '<article class="ld-card">' +
+      '<div class="ld-card-photo"><img src="' + esc(p.img) + '" alt="' + esc(p.th) + '" loading="lazy" decoding="async"><span class="ld-card-role">' + esc(p.roleTh) + '</span></div>' +
+      '<div class="ld-card-body">' +
+        '<h4 lang="en"><a class="ld-card-link" href="profile.html?p=' + encodeURIComponent(p.id) + '">' + esc(p.en) + '</a></h4>' +
+        '<p>' + esc(p.th) + '</p>' +
+        (p.roleEn ? '<p class="ld-card-en" lang="en">' + esc(p.roleEn) + '</p>' : '') +
+        '<a class="ld-card-mail" href="mailto:' + esc(p.mail) + '"><i class="fa-solid fa-envelope" aria-hidden="true"></i>' + esc(p.mail) + '</a>' +
+      '</div></article>';
+  }
+  function fill(){
+    var E = window.BAS_EXEC || {};
+
+    // leadership.html — กลุ่มผู้บริหาร + ตัวเลขในแถบลิงก์
+    var groups = { deputy: E.deputy || [], assistant: E.assistant || [], heads: headIds().map(function(h){ return h.id; }) };
+    Object.keys(groups).forEach(function(g){
+      var list = groups[g].map(person).filter(Boolean);
+      var grid = document.querySelector('[data-exec-group="' + g + '"]');
+      if(grid) grid.innerHTML = list.map(ldCard).join("");
+      var count = document.querySelector('[data-exec-count="' + g + '"]');
+      if(count) count.textContent = list.length;
+    });
+
+    // programs.html #advisors — การ์ดหัวหน้าภาควิชา
+    var advs = document.querySelector("[data-dept-heads]");
+    if(advs) advs.innerHTML = headIds().map(function(h){
+      var p = person(h.id); if(!p) return "";
+      return '<div class="pg-adv">' +
+        '<div class="pg-adv-head"><img src="' + esc(p.img) + '" alt="" loading="lazy" decoding="async">' +
+          '<div><h3 lang="en">' + esc(h.dept.en) + '</h3><p class="pg-adv-th">' + esc(h.dept.th) + '</p></div></div>' +
+        '<p class="pg-adv-head-name">หัวหน้าภาควิชา · <a href="profile.html?p=' + encodeURIComponent(p.id) + '"><span lang="en">' + esc(p.en) + '</span></a><small class="pg-adv-head-th">' + esc(window.BAS_thShort(p.th)) + '</small></p>' +
+        '<a class="pg-adv-mail" href="mailto:' + esc(p.mail) + '"><i class="fa-solid fa-envelope" aria-hidden="true"></i>' + esc(p.mail) + '</a>' +
+        '<a class="pg-adv-yr" href="contact.html#advisors"><span><i class="fa-solid fa-user-graduate" aria-hidden="true"></i>ที่ปรึกษานิสิตชั้นปี 1–4</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>' +
+      '</div>';
+    }).join("");
+
+    // contact.html #topics — ผู้รับผิดชอบแต่ละเรื่อง (data-exec="<id>")
+    Array.prototype.forEach.call(document.querySelectorAll(".ct-topic[data-exec]"), function(box){
+      var p = person(box.getAttribute("data-exec")); if(!p) return;
+      box.insertAdjacentHTML("beforeend",
+        '<a class="ct-person" href="profile.html?p=' + encodeURIComponent(p.id) + '"><img src="' + esc(p.img) + '" alt="" loading="lazy" decoding="async"><span><b lang="en">' + esc(p.en) + '</b><small>' + esc(window.BAS_thShort(p.th)) + '</small><small>' + esc(p.roleTh) + '</small></span></a>' +
+        '<a class="ct-mail" href="mailto:' + esc(p.mail) + '"><i class="fa-solid fa-envelope" aria-hidden="true"></i>' + esc(p.mail) + '</a>');
+    });
+
+    // admissions.html #tuition — data-fee="<slug ใน BAS_PROGRAMS>"
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fee]"), function(row){
+      var prog = (window.BAS_PROGRAMS || []).filter(function(p){ return p.slug === row.getAttribute("data-fee"); })[0];
+      var f = prog && prog.fee; var amt = row.querySelector(".ad-fee-amt");
+      if(!f || !amt) return;
+      var per = String(f.unit || "").replace(/^บาท\s*\/?\s*/, "");
+      per = /^ภาคเรียน/.test(per) ? "ต่อ" + per : (per ? "รวม" + per : "");
+      amt.innerHTML = '<b>' + esc(f.amount) + ' บาท</b>' + (per ? '<small>' + esc(per) + '</small>' : '') + (f.note ? '<small>' + esc(f.note) + '</small>' : '');
+    });
+
+    // TCAS — ตัวเลขที่นั่ง
+    var T = window.BAS_TCAS;
+    if(T && T.rounds){
+      var total = T.rounds.reduce(function(a, r){ return a + r.seats; }, 0);
+      var parts = T.rounds.map(function(r){ return r.code + " " + r.name + " " + num(r.seats); });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-tcas-total]"), function(el){ el.textContent = num(total); });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-tcas-seats]"), function(el){
+        var r = T.rounds.filter(function(x){ return x.code === el.getAttribute("data-tcas-seats"); })[0];
+        if(r) el.textContent = num(r.seats) + " ที่นั่ง";
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-tcas-summary]"), function(el){
+        el.textContent = "รวม " + num(total) + " ที่นั่ง แบ่งเป็น " + parts.map(function(s){ return s + " ที่นั่ง"; }).join(", ").replace(/, ([^,]*)$/, " และ $1");
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("img[data-tcas-alt]"), function(el){
+        el.alt = "ภาพรวมจำนวนรับ BAS " + T.name + " รวม " + num(total) + " ที่นั่ง: " + parts.join(", ");
+      });
+    }
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", fill); else fill();
+})();
+
 // BAS SWU -- shared interactions
 (function(){
   "use strict";
@@ -778,7 +870,6 @@
           '<h3 class="pg-card-abbr" lang="en">' + escHtml(p.abbr) + '</h3>' +
           '<p class="pg-card-th">' + escHtml(p.name_th) + '</p>' +
           '<p class="pg-card-desc">' + escHtml(p.summary) + '</p>' +
-          (p.majors ? '<p class="pg-card-desc"><b>' + p.majors.length + ' วิชาเอก:</b> ' + escHtml(p.majors.join(" / ")) + '</p>' : '') +
           '<div class="pg-card-foot">' +
             '<span class="pg-card-cue">' + (ext ? 'ไปเว็บไซต์หลักสูตร <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>' : '<span lang="en">More Details</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>') + '</span>' +
             '<span class="pg-card-lang"><i class="fa-solid fa-language" aria-hidden="true"></i>' + escHtml(enOr(p.language, p.language_en)) + '</span>' +
@@ -827,6 +918,8 @@
     function deptOf(p){ var k = deptKeyOf(p); return k ? findBy(window.BAS_DEPTS, "key", k) : null; }
 
     document.title = program.abbr + " — BAS SWU";
+    var gbmSec = root.querySelector("[data-gbm]");
+    if(gbmSec) gbmSec.hidden = program.slug !== "global-business-management";
     setText("[data-p-abbr]", program.abbr);
     setText("[data-p-level]", enOr(program.level_label, program.level_label_en));
     setText("[data-p-name-en]", program.name_en.replace(" -- ", " — "));
@@ -940,14 +1033,13 @@
     var dept = deptInfo && findBy(window.BAS_DEPTS, "key", deptKey);
     var head = deptInfo && findBy(window.BAS_PEOPLE, "id", deptInfo.pid);
     if(deptSec && dept && head){
-      var leader = findBy(window.BAS_LEADERSHIP, "email", head.mail);
       var img = deptSec.querySelector("[data-d-img]");
       var profile = deptSec.querySelector("[data-d-profile]");
       var mailto = deptSec.querySelector("[data-d-mailto]");
       setText("[data-d-en]", dept.en);
       setText("[data-d-th]", dept.th);
       setBi("[data-d-focus]", deptInfo.focus, deptInfo.focus_en);
-      setText("[data-d-head]", leader ? leader.name : head.th);
+      setText("[data-d-head]", window.BAS_thShort(head.th));
       setText("[data-d-mail]", head.mail);
       if(img) img.src = head.img;
       if(profile) profile.href = "profile.html?p=" + encodeURIComponent(head.id);
@@ -1451,6 +1543,28 @@
 })();
 
 /* ==========================================================================
+   Motion hooks
+   - html.motion-ready after first paint: lets filter results fade in
+     (styles.css @starting-style) without animating the initial render
+   - interior hero: the yellow lead figure joins the counter below, starting
+     once the title has risen; its width is pinned so neighbours never shift
+   ========================================================================== */
+(function(){
+  window.addEventListener("load", function(){
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      document.documentElement.classList.add("motion-ready");
+    }); });
+  });
+  document.querySelectorAll(".pg-hero .pg-stat-gold").forEach(function(el){
+    var v = el.textContent.trim();
+    if(!/^[0-9][0-9,]*$/.test(v)) return;
+    el.style.display = "inline-block";
+    el.setAttribute("data-count-to", v);
+    el.setAttribute("data-count-delay", "520");
+  });
+})();
+
+/* ==========================================================================
    ตัวเลขวิ่ง — ตัวเลขจริงอยู่ใน DOM ตั้งแต่แรก (screen reader / JS พังก็ยังอ่านได้)
    ========================================================================== */
 (function(){
@@ -1464,6 +1578,8 @@
     var n = parseInt(target.replace(/[^0-9]/g, ""), 10);
     if(!n || n > 100000) return;
     var dur = 900, t0 = null;
+    var delay = parseInt(el.getAttribute("data-count-delay") || "0", 10);
+    if(delay){ el.removeAttribute("data-count-delay"); el.style.minWidth = Math.ceil(el.getBoundingClientRect().width) + "px"; el.textContent = "0"; setTimeout(function(){ requestAnimationFrame(step); }, delay); return; }
     function step(ts){
       if(!t0) t0 = ts;
       var p = Math.min((ts - t0) / dur, 1);
