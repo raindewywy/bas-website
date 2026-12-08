@@ -45,11 +45,12 @@ PAGE_IMAGE = {
 }
 
 # หน้าเดียวแต่เนื้อหาเปลี่ยนตาม query string — ไม่ใส่ canonical/og:url (จะชี้ผิดรายการ)
-# ค่า: (ชื่อตัวแปรใน data.js, field ที่เป็น id, ชื่อ query param)
+# ค่า: (ชื่อตัวแปรใน data.js, field ที่เป็น id, ชื่อ query param, เงื่อนไขว่ารายการไหนเข้า sitemap)
 DYNAMIC_PAGES = {
-    "program-detail.html": ("BAS_PROGRAMS", "slug", "p"),
-    "profile.html": ("BAS_PEOPLE", "id", "p"),
-    "news-detail.html": ("BAS_NEWS", "slug", "n"),
+    "program-detail.html": ("BAS_PROGRAMS", "slug", "p", None),
+    # ผู้ประสานงานไม่มีหน้าโปรไฟล์ (การ์ดกดไม่ได้) — ไม่ใส่ใน sitemap
+    "profile.html": ("BAS_PEOPLE", "id", "p", lambda item: item.get("roleEn") != "Coordinator"),
+    "news-detail.html": ("BAS_NEWS", "slug", "n", None),
 }
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -137,8 +138,9 @@ def write_sitemap(pages, site):
     for page in pages:
         lastmod = last_modified(page)
         if page in DYNAMIC_PAGES:
-            var, key, param = DYNAMIC_PAGES[page]
-            urls += [(f"{site}/{page}?{param}={item[key]}", lastmod) for item in data.get(var, [])]
+            var, key, param, keep = DYNAMIC_PAGES[page]
+            urls += [(f"{site}/{page}?{param}={item[key]}", lastmod)
+                     for item in data.get(var, []) if keep is None or keep(item)]
         else:
             urls.append((site + "/" if page == "index.html" else f"{site}/{page}", lastmod))
     rows = []

@@ -4301,7 +4301,7 @@ html:has(.ip-jump){scroll-padding-top:136px;}
 .nw-th{font-size:clamp(1.05rem,1rem + .4vw,1.3rem); font-weight:600; margin-top:8px; color:#2A3639;}
 .nw-feat{margin-top:32px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); border-radius:20px; overflow:hidden; background:#063047; color:#fff; transition:box-shadow .3s;}
 .nw-feat:hover{color:#fff; box-shadow:0 24px 48px rgba(6,48,71,.2);}
-.nw-feat-media{aspect-ratio:16/10; background:#054966; overflow:hidden;}
+.nw-feat-media{aspect-ratio:16/10; align-self:stretch; background:#054966; overflow:hidden;} /* stretch: เต็มความสูงการ์ดเมื่อข้อความยาวกว่ารูป */
 .nw-feat-media img{width:100%; height:100%; object-fit:cover; display:block;}
 .nw-feat-body{padding:clamp(24px,3.4vw,48px); display:flex; flex-direction:column; justify-content:center; gap:14px;}
 .nw-feat-meta{display:flex; align-items:center; gap:10px; font-size:13px;}
@@ -4876,7 +4876,7 @@ html:not(:has(.ip-jump)) :where(section[id], #tuition, #scholarships){scroll-mar
 .gbm-trip-ico{width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:#063047; color:#FAC315; font-size:20px;}
 .gbm-trip-media{margin:-24px -24px 4px; aspect-ratio:16/9; overflow:hidden; border-radius:17px 17px 0 0; background:#EAF6F9;}
 .gbm-trip-media img{width:100%; height:100%; object-fit:cover; display:block;}
-.gbm-trip-media--logo{display:flex; align-items:center; justify-content:center; background:#fff; border-bottom:1px solid #E3E9EB;}
+.gbm-trip-media--logo{display:flex; align-items:center; justify-content:center; background:#fff; border-bottom:1px solid var(--line-soft);}
 .gbm-trip-media--logo img{width:auto; height:auto; max-width:62%; object-fit:contain;}
 .gbm-trip-media + .gbm-trip-ico{margin-top:-44px; position:relative; border:3px solid #fff; box-sizing:content-box;}
 .gbm-trip-k{margin-top:6px; font-size:12.5px; font-weight:600; color:#00738F;}
@@ -5094,14 +5094,14 @@ main a{text-underline-offset:.18em;}
 /* Tuition card · Thai + international tiers side by side (program-detail #tuition) */
 .pd-fee-head--dual{padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0;}
 .pd-fee-head--dual .pd-fee-tier{padding:clamp(22px,3vw,30px) clamp(18px,2.4vw,28px) 18px; display:flex; flex-direction:column; gap:8px; min-width:0;}
-.pd-fee-head--dual .pd-fee-tier + .pd-fee-tier{border-left:1px solid rgba(255,255,255,.14);}
-.pd-fee-head--dual .pd-fee-tier[lang="en"] .pd-fee-label{font-family:'IBM Plex Sans',sans-serif;}
+.pd-fee-head--dual .pd-fee-tier + .pd-fee-tier{border-left:1px solid rgba(255,255,255,.12);}
+.pd-fee-head--dual .pd-fee-tier[lang="en"] .pd-fee-label{font-family:var(--font-en);}
 .pd-fee-head--dual .pd-fee-amount{flex-direction:column; align-items:flex-start; gap:2px;}
 .pd-fee-head--dual .pd-fee-num{font-size:clamp(2rem,1.6rem + 1.4vw,2.9rem);}
-.pd-fee-foot{grid-column:1 / -1; margin:0; padding:12px clamp(18px,2.4vw,28px); border-top:1px solid rgba(255,255,255,.14); font-size:13px; font-weight:500; color:rgba(255,255,255,.75);}
+.pd-fee-foot{grid-column:1 / -1; margin:0; padding:12px clamp(18px,2.4vw,28px); border-top:1px solid rgba(255,255,255,.12); font-size:13px; font-weight:500; color:rgba(255,255,255,.75);}
 .pd-fee-rows > .pd-fee-row-wide{grid-column:1 / -1; border-right:0;}
 @media (max-width:399px){
   .pd-fee-head--dual, .pd-fee-head--dual + .pd-fee-rows{grid-template-columns:minmax(0,1fr);}
-  .pd-fee-head--dual .pd-fee-tier + .pd-fee-tier{border-left:0; border-top:1px solid rgba(255,255,255,.14);}
+  .pd-fee-head--dual .pd-fee-tier + .pd-fee-tier{border-left:0; border-top:1px solid rgba(255,255,255,.12);}
   .pd-fee-head--dual + .pd-fee-rows > div{border-right:0;}
 }

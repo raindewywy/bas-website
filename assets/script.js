@@ -112,9 +112,12 @@
       if(!f || !amt) return;
       var per = String(f.unit || "").replace(/^บาท\s*\/?\s*/, "");
       per = /^ภาคเรียน/.test(per) ? "ต่อ" + per : (per ? "รวม" + per : "");
-      amt.innerHTML = f.intl
-        ? '<b>' + esc(f.amount) + ' บาท</b><small>นิสิตไทย ' + esc(per) + '</small><b lang="en">THB ' + esc(f.intl) + '</b><small lang="en">International students / semester</small>' + (f.note ? '<small>' + esc(f.note) + '</small>' : '')
-        : '<b>' + esc(f.amount) + ' บาท</b>' + (per ? '<small>' + esc(per) + '</small>' : '') + (f.note ? '<small>' + esc(f.note) + '</small>' : '');
+      var perEn = /^ต่อ/.test(per) ? " / semester" : (per ? " / full programme" : "");
+      amt.innerHTML = '<b>' + esc(f.amount) + ' บาท</b>' +
+        (f.intl
+          ? '<small>' + esc(("นิสิตไทย " + per).trim()) + '</small><b lang="en">THB ' + esc(f.intl) + '</b><small lang="en">International students' + perEn + '</small>'
+          : (per ? '<small>' + esc(per) + '</small>' : '')) +
+        (f.note ? '<small>' + esc(f.note) + '</small>' : '');
     });
 
     // TCAS — ตัวเลขที่นั่ง
@@ -323,7 +326,7 @@
           '<p>' + escHtml(p.th) + '</p>' +
           (p.pos ? '<p class="fd-card-pos">' + escHtml(p.pos) + '</p>' : '') +
           (staffTitleEn(p) ? '<p class="fd-card-pos fd-card-en" lang="en">' + escHtml(staffTitleEn(p)) + '</p>' : '') +
-          '<span class="fd-contact fd-contact--tel"><i class="fa-solid fa-phone" aria-hidden="true"></i>' + escHtml(p.tel) + '</span>' +
+          (p.tel ? '<span class="fd-contact fd-contact--tel"><i class="fa-solid fa-phone" aria-hidden="true"></i>' + escHtml(p.tel) + '</span>' : '') +
           '<a class="fd-contact fd-contact--sub" href="mailto:' + escHtml(p.mail) + '"><i class="fa-solid fa-envelope" aria-hidden="true"></i>' + escHtml(p.mail) + '</a>' +
         '</div></article>';
     }
@@ -997,50 +1000,58 @@
     var feeSec = root.querySelector("#tuition");
     if(feeSec){
       var fee = program.fee || {};
-      var feeNum = fee.amount ? Number(String(fee.amount).replace(/,/g, "")) : null;
+      var toNum = function(v){ return v ? Number(String(v).replace(/,/g, "")) : null; };
+      var money = function(n, prefix){ return n == null || isNaN(n) ? "—" : prefix + n.toLocaleString("en-US"); };
+      var baht = function(n){ return money(n, "฿"); };
+      var feeNum = toNum(fee.amount), feeIntl = toNum(fee.intl);
       var perTerm = !fee.unit || /ภาค/.test(fee.unit);
       var feeTerms = perTerm && program.level === "undergraduate" ? 8 : null;
+      var feeTotal = function(n){ return n && (feeTerms ? n * feeTerms : (perTerm ? null : n)); };
       var feeYear = (String(fee.src || "").match(/25\d\d/) || [])[0];
-      var baht = function(n){ return n == null || isNaN(n) ? "—" : "฿" + n.toLocaleString("en-US"); };
-      var feeIntl = fee.intl ? Number(String(fee.intl).replace(/,/g, "")) : null;
-      setText("[data-f-label]", perTerm ? "ต่อภาคการศึกษา · เหมาจ่าย" : "ตลอดหลักสูตร · เหมาจ่าย");
-      setText("[data-f-amount]", feeNum ? feeNum.toLocaleString("en-US") : "—");
-      setText("[data-f-unit]", perTerm ? "บาท / ภาคการศึกษา" : "บาท / ตลอดหลักสูตร");
+      var perTh = perTerm ? "ต่อภาคการศึกษา" : "ตลอดหลักสูตร";
+      var unitTh = perTerm ? "บาท / ภาคการศึกษา" : "บาท / ตลอดหลักสูตร";
       setText("[data-f-intro]", (perTerm ? "อัตราค่าเล่าเรียนแบบเหมาจ่ายรายภาคการศึกษา" : "อัตราค่าเล่าเรียนแบบเหมาจ่ายตลอดหลักสูตร") +
         (feeYear ? " สำหรับนิสิตที่เข้าศึกษาปีการศึกษา " + feeYear : ""));
       if(fee.src) setText("[data-f-src]", "อ้างอิง" + fee.src + " — อัตราอาจเปลี่ยนแปลงตามประกาศของมหาวิทยาลัย");
-      var feeNote = feeSec.querySelector("[data-f-note]");
-      if(feeNote && fee.note){ feeNote.innerHTML = bi(fee.note, fee.note_en); feeNote.hidden = false; }
-      var feePending = feeSec.querySelector("[data-f-pending]");
-      if(feePending){
-        feePending.hidden = !!feeNum;
-        setText("[data-f-pending-t]", "อยู่ระหว่างยืนยันอัตรา" + (feeYear ? "ปีการศึกษา " + feeYear : "ค่าเล่าเรียน"));
-      }
-      // นิสิตไทย + นิสิตต่างชาติ: หัวการ์ดแบ่งสองคอลัมน์ (ฝั่งต่างชาติเป็นภาษาอังกฤษ)
       var feeHead = feeSec.querySelector(".pd-fee-head");
-      if(feeHead && feeIntl && feeNum){
+      // นิสิตไทย + นิสิตต่างชาติ: หัวการ์ดแบ่งสองคอลัมน์ (ฝั่งต่างชาติเป็นภาษาอังกฤษ)
+      var dual = !!(feeHead && feeIntl && feeNum);
+      if(dual){
+        var tier = function(label, n, unit, lang){
+          return '<div class="pd-fee-tier"' + (lang ? ' lang="' + lang + '"' : '') + '><span class="pd-fee-label">' + label + '</span>' +
+            '<span class="pd-fee-amount"><span class="pd-fee-num">' + money(n, "") + '</span><span class="pd-fee-unit">' + unit + '</span></span></div>';
+        };
         feeHead.classList.add("pd-fee-head--dual");
         feeHead.innerHTML =
-          '<div class="pd-fee-tier"><span class="pd-fee-label">นิสิตไทย · ต่อภาคการศึกษา</span>' +
-            '<span class="pd-fee-amount"><span class="pd-fee-num">' + feeNum.toLocaleString("en-US") + '</span><span class="pd-fee-unit">บาท / ภาคการศึกษา</span></span></div>' +
-          '<div class="pd-fee-tier" lang="en"><span class="pd-fee-label">International students · per semester</span>' +
-            '<span class="pd-fee-amount"><span class="pd-fee-num">' + feeIntl.toLocaleString("en-US") + '</span><span class="pd-fee-unit">THB / semester</span></span></div>' +
-          '<p class="pd-fee-foot">เหมาจ่าย · <span lang="en">Flat rate</span>' + (fee.note ? ' — ' + escHtml(fee.note) + (fee.note_en ? ' · <span lang="en">' + escHtml(fee.note_en) + '</span>' : '') : '') + '</p>';
+          tier("นิสิตไทย · " + perTh, feeNum, unitTh) +
+          tier("International students · " + (perTerm ? "per semester" : "full programme"), feeIntl, perTerm ? "THB / semester" : "THB / full programme", "en") +
+          '<p class="pd-fee-foot">เหมาจ่าย · <span lang="en">Flat rate</span>' + (fee.note ? ' — ' + bi(fee.note, fee.note_en) : '') + '</p>';
+      } else {
+        setText("[data-f-label]", perTh + " · เหมาจ่าย");
+        setText("[data-f-amount]", money(feeNum || null, ""));
+        setText("[data-f-unit]", unitTh);
+        var feeNote = feeSec.querySelector("[data-f-note]");
+        if(feeNote && fee.note){ feeNote.innerHTML = bi(fee.note, fee.note_en); feeNote.hidden = false; }
+        var feePending = feeSec.querySelector("[data-f-pending]");
+        if(feePending){
+          feePending.hidden = !!feeNum;
+          setText("[data-f-pending-t]", "อยู่ระหว่างยืนยันอัตรา" + (feeYear ? "ปีการศึกษา " + feeYear : "ค่าเล่าเรียน"));
+        }
       }
       var feeRows = feeSec.querySelector("[data-f-rows]");
       if(feeRows){
-        feeRows.innerHTML = (feeIntl ? [
-          ["ตลอดหลักสูตร (ประมาณ)", baht(feeNum && feeTerms ? feeNum * feeTerms : null)],
-          ['<span lang="en">Full programme (approx.)</span>', feeTerms ? "THB " + (feeIntl * feeTerms).toLocaleString("en-US") : "—", "en"],
-          ["จำนวนภาคการศึกษา · <span lang=\"en\">Semesters</span>", feeTerms ? feeTerms + " ภาค · " + feeTerms + " semesters" : "—", "", "pd-fee-row-wide"]
+        var rows = dual ? [
+          { dt: "ตลอดหลักสูตร (ประมาณ)", dd: baht(feeTotal(feeNum)) },
+          { dt: '<span lang="en">Full programme (approx.)</span>', dd: money(feeTotal(feeIntl), "THB "), lang: "en" },
+          { dt: 'จำนวนภาคการศึกษา · <span lang="en">Semesters</span>', dd: feeTerms ? feeTerms + " ภาค · " + feeTerms + " semesters" : "—", cls: "pd-fee-row-wide" }
         ] : [
-          ["จำนวนภาคการศึกษา", feeTerms ? feeTerms + " ภาค" : "—"],
-          ["ตลอดหลักสูตร (ประมาณ)", baht(feeNum && (feeTerms ? feeNum * feeTerms : (perTerm ? null : feeNum)))]
-        ]).concat([
-          fee.entry != null && ["ค่าธรรมเนียมแรกเข้า", baht(fee.entry)],
-          fee.summer != null && ["ภาคฤดูร้อน", baht(fee.summer)]
-        ]).filter(Boolean).map(function(r){
-          return '<div' + (r[3] ? ' class="' + r[3] + '"' : '') + '><dt>' + r[0] + '</dt><dd' + (r[2] ? ' lang="' + r[2] + '"' : '') + '>' + escHtml(r[1]) + '</dd></div>';
+          { dt: "จำนวนภาคการศึกษา", dd: feeTerms ? feeTerms + " ภาค" : "—" },
+          { dt: "ตลอดหลักสูตร (ประมาณ)", dd: baht(feeTotal(feeNum)) }
+        ];
+        if(fee.entry != null) rows.push({ dt: "ค่าธรรมเนียมแรกเข้า", dd: baht(fee.entry) });
+        if(fee.summer != null) rows.push({ dt: "ภาคฤดูร้อน", dd: baht(fee.summer) });
+        feeRows.innerHTML = rows.map(function(r){
+          return '<div' + (r.cls ? ' class="' + r.cls + '"' : '') + '><dt>' + r.dt + '</dt><dd' + (r.lang ? ' lang="' + r.lang + '"' : '') + '>' + escHtml(r.dd) + '</dd></div>';
         }).join("");
       }
     }
