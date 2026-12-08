@@ -112,7 +112,9 @@
       if(!f || !amt) return;
       var per = String(f.unit || "").replace(/^บาท\s*\/?\s*/, "");
       per = /^ภาคเรียน/.test(per) ? "ต่อ" + per : (per ? "รวม" + per : "");
-      amt.innerHTML = '<b>' + esc(f.amount) + ' บาท</b>' + (per ? '<small>' + esc(per) + '</small>' : '') + (f.note ? '<small>' + esc(f.note) + '</small>' : '');
+      amt.innerHTML = f.intl
+        ? '<b>' + esc(f.amount) + ' บาท</b><small>นิสิตไทย ' + esc(per) + '</small><b lang="en">THB ' + esc(f.intl) + '</b><small lang="en">International students / semester</small>' + (f.note ? '<small>' + esc(f.note) + '</small>' : '')
+        : '<b>' + esc(f.amount) + ' บาท</b>' + (per ? '<small>' + esc(per) + '</small>' : '') + (f.note ? '<small>' + esc(f.note) + '</small>' : '');
     });
 
     // TCAS — ตัวเลขที่นั่ง
@@ -1000,6 +1002,7 @@
       var feeTerms = perTerm && program.level === "undergraduate" ? 8 : null;
       var feeYear = (String(fee.src || "").match(/25\d\d/) || [])[0];
       var baht = function(n){ return n == null || isNaN(n) ? "—" : "฿" + n.toLocaleString("en-US"); };
+      var feeIntl = fee.intl ? Number(String(fee.intl).replace(/,/g, "")) : null;
       setText("[data-f-label]", perTerm ? "ต่อภาคการศึกษา · เหมาจ่าย" : "ตลอดหลักสูตร · เหมาจ่าย");
       setText("[data-f-amount]", feeNum ? feeNum.toLocaleString("en-US") : "—");
       setText("[data-f-unit]", perTerm ? "บาท / ภาคการศึกษา" : "บาท / ตลอดหลักสูตร");
@@ -1013,15 +1016,31 @@
         feePending.hidden = !!feeNum;
         setText("[data-f-pending-t]", "อยู่ระหว่างยืนยันอัตรา" + (feeYear ? "ปีการศึกษา " + feeYear : "ค่าเล่าเรียน"));
       }
+      // นิสิตไทย + นิสิตต่างชาติ: หัวการ์ดแบ่งสองคอลัมน์ (ฝั่งต่างชาติเป็นภาษาอังกฤษ)
+      var feeHead = feeSec.querySelector(".pd-fee-head");
+      if(feeHead && feeIntl && feeNum){
+        feeHead.classList.add("pd-fee-head--dual");
+        feeHead.innerHTML =
+          '<div class="pd-fee-tier"><span class="pd-fee-label">นิสิตไทย · ต่อภาคการศึกษา</span>' +
+            '<span class="pd-fee-amount"><span class="pd-fee-num">' + feeNum.toLocaleString("en-US") + '</span><span class="pd-fee-unit">บาท / ภาคการศึกษา</span></span></div>' +
+          '<div class="pd-fee-tier" lang="en"><span class="pd-fee-label">International students · per semester</span>' +
+            '<span class="pd-fee-amount"><span class="pd-fee-num">' + feeIntl.toLocaleString("en-US") + '</span><span class="pd-fee-unit">THB / semester</span></span></div>' +
+          '<p class="pd-fee-foot">เหมาจ่าย · <span lang="en">Flat rate</span>' + (fee.note ? ' — ' + escHtml(fee.note) + (fee.note_en ? ' · <span lang="en">' + escHtml(fee.note_en) + '</span>' : '') : '') + '</p>';
+      }
       var feeRows = feeSec.querySelector("[data-f-rows]");
       if(feeRows){
-        feeRows.innerHTML = [
+        feeRows.innerHTML = (feeIntl ? [
+          ["ตลอดหลักสูตร (ประมาณ)", baht(feeNum && feeTerms ? feeNum * feeTerms : null)],
+          ['<span lang="en">Full programme (approx.)</span>', feeTerms ? "THB " + (feeIntl * feeTerms).toLocaleString("en-US") : "—", "en"],
+          ["จำนวนภาคการศึกษา · <span lang=\"en\">Semesters</span>", feeTerms ? feeTerms + " ภาค · " + feeTerms + " semesters" : "—", "", "pd-fee-row-wide"]
+        ] : [
           ["จำนวนภาคการศึกษา", feeTerms ? feeTerms + " ภาค" : "—"],
-          ["ตลอดหลักสูตร (ประมาณ)", baht(feeNum && (feeTerms ? feeNum * feeTerms : (perTerm ? null : feeNum)))],
+          ["ตลอดหลักสูตร (ประมาณ)", baht(feeNum && (feeTerms ? feeNum * feeTerms : (perTerm ? null : feeNum)))]
+        ]).concat([
           fee.entry != null && ["ค่าธรรมเนียมแรกเข้า", baht(fee.entry)],
           fee.summer != null && ["ภาคฤดูร้อน", baht(fee.summer)]
-        ].filter(Boolean).map(function(r){
-          return '<div><dt>' + r[0] + '</dt><dd>' + escHtml(r[1]) + '</dd></div>';
+        ]).filter(Boolean).map(function(r){
+          return '<div' + (r[3] ? ' class="' + r[3] + '"' : '') + '><dt>' + r[0] + '</dt><dd' + (r[2] ? ' lang="' + r[2] + '"' : '') + '>' + escHtml(r[1]) + '</dd></div>';
         }).join("");
       }
     }

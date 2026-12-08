@@ -4874,6 +4874,11 @@ html:not(:has(.ip-jump)) :where(section[id], #tuition, #scholarships){scroll-mar
 .gbm-trip{display:flex; flex-direction:column; gap:8px; padding:24px; border-radius:18px; background:#fff; border:1px solid #E3E9EB; transition:transform .2s, box-shadow .2s, border-color .2s;}
 .gbm-trip:hover{transform:translateY(-3px); border-color:#B9E3EC; box-shadow:0 12px 28px -16px rgba(6,48,71,.35);}
 .gbm-trip-ico{width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:#063047; color:#FAC315; font-size:20px;}
+.gbm-trip-media{margin:-24px -24px 4px; aspect-ratio:16/9; overflow:hidden; border-radius:17px 17px 0 0; background:#EAF6F9;}
+.gbm-trip-media img{width:100%; height:100%; object-fit:cover; display:block;}
+.gbm-trip-media--logo{display:flex; align-items:center; justify-content:center; background:#fff; border-bottom:1px solid #E3E9EB;}
+.gbm-trip-media--logo img{width:auto; height:auto; max-width:62%; object-fit:contain;}
+.gbm-trip-media + .gbm-trip-ico{margin-top:-44px; position:relative; border:3px solid #fff; box-sizing:content-box;}
 .gbm-trip-k{margin-top:6px; font-size:12.5px; font-weight:600; color:#00738F;}
 .gbm-trip h3{font-size:18px; font-weight:700; color:#063047;}
 .gbm-trip p:not(.gbm-trip-k){font-size:14.5px; line-height:1.7; color:#2A3639;}
@@ -5085,3 +5090,18 @@ input, textarea{caret-color:#00738F;}
 html{scrollbar-color:#9FB1B8 transparent;}
 input[type="checkbox"], input[type="radio"]{accent-color:#00738F;}
 main a{text-underline-offset:.18em;}
+
+/* Tuition card · Thai + international tiers side by side (program-detail #tuition) */
+.pd-fee-head--dual{padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0;}
+.pd-fee-head--dual .pd-fee-tier{padding:clamp(22px,3vw,30px) clamp(18px,2.4vw,28px) 18px; display:flex; flex-direction:column; gap:8px; min-width:0;}
+.pd-fee-head--dual .pd-fee-tier + .pd-fee-tier{border-left:1px solid rgba(255,255,255,.14);}
+.pd-fee-head--dual .pd-fee-tier[lang="en"] .pd-fee-label{font-family:'IBM Plex Sans',sans-serif;}
+.pd-fee-head--dual .pd-fee-amount{flex-direction:column; align-items:flex-start; gap:2px;}
+.pd-fee-head--dual .pd-fee-num{font-size:clamp(2rem,1.6rem + 1.4vw,2.9rem);}
+.pd-fee-foot{grid-column:1 / -1; margin:0; padding:12px clamp(18px,2.4vw,28px); border-top:1px solid rgba(255,255,255,.14); font-size:13px; font-weight:500; color:rgba(255,255,255,.75);}
+.pd-fee-rows > .pd-fee-row-wide{grid-column:1 / -1; border-right:0;}
+@media (max-width:399px){
+  .pd-fee-head--dual, .pd-fee-head--dual + .pd-fee-rows{grid-template-columns:minmax(0,1fr);}
+  .pd-fee-head--dual .pd-fee-tier + .pd-fee-tier{border-left:0; border-top:1px solid rgba(255,255,255,.14);}
+  .pd-fee-head--dual + .pd-fee-rows > div{border-right:0;}
+}
