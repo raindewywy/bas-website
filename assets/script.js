@@ -158,6 +158,8 @@
     initNewsList();
     initNewsDetail();
     initGlobalMap();
+    sortNews();
+    initHomeGrad();
     initHomeNews();
     initHomeMap();
     initFaq();
@@ -469,38 +471,88 @@
 
   }
 
-  /* ---- Home: news category filter --------------------------------------------
-     Markup ships the "all" state. Filtering hides cards that don't match and
-     moves the first match into the feature slot, the rest into the row list. */
+  /* ---- ข่าว: เรียงใหม่ → เก่าเสมอ (ตาม date_en) ไม่ว่าจะใส่ใน data.js ลำดับใด ---- */
+  function sortNews(){
+    if(!window.BAS_NEWS) return;
+    window.BAS_NEWS.sort(function(x, y){ return (Date.parse(y.date_en) || 0) - (Date.parse(x.date_en) || 0); });
+  }
+
+  /* ---- Home: 5 ข่าวล่าสุดของหมวดที่เลือก (data: BAS_NEWS) -----------------------
+     ใบแรกอยู่ช่องใหญ่ ที่เหลือเป็นแถว · markup ใน index.html คือสำรองตอนไม่มี JS */
   function initHomeNews(){
     var chips = document.querySelector("[data-news-chips]");
     var grid = document.querySelector("[data-news]");
-    if(!chips || !grid) return;
+    var news = window.BAS_NEWS;
+    if(!chips || !grid || !news) return;
     var featureSlot = grid.querySelector("[data-news-feature]");
     var rowsSlot = grid.querySelector("[data-news-rows]");
     var empty = document.querySelector("[data-news-empty]");
     var status = document.querySelector("[data-news-status]");
-    var cards = Array.prototype.slice.call(grid.querySelectorAll(".hp-ncard[data-cat]"));
     var buttons = Array.prototype.slice.call(chips.querySelectorAll("[data-cat]"));
+    var SHOW = 5;
 
+    function card(n, i){
+      var title = n.title_en && n.title_en !== n.title
+        ? '<span lang="en">' + escHtml(n.title_en) + '</span><span class="th-line">' + escHtml(n.title) + '</span>'
+        : escHtml(n.title);
+      return '<a class="hp-ncard' + (i ? '' : ' is-feature') + '" data-cat="' + escHtml(n.cat) + '" href="news-detail.html?n=' + encodeURIComponent(n.slug) + '">' +
+        '<span class="hp-ncard-media"><img src="' + escHtml(n.img) + '" alt="" loading="lazy" decoding="async"></span>' +
+        '<span class="hp-ncard-body"><span class="hp-ncard-meta"><span class="hp-tag">' + escHtml(n.tag) + '</span><span class="hp-ncard-date">' + escHtml(n.date) + '</span></span>' +
+        '<h3 class="hp-ncard-title th-body">' + title + '</h3>' +
+        '<span class="hp-ncard-desc th-body">' + escHtml(n.desc || "") + '</span></span></a>';
+    }
     function select(cat){
       pressChips(buttons, cat, "data-cat");
-      var shown = cards.filter(function(c){ return cat === "all" || c.getAttribute("data-cat") === cat; });
-      cards.forEach(function(c){ c.hidden = shown.indexOf(c) === -1; });
-      shown.forEach(function(c, i){
-        c.classList.toggle("is-feature", i === 0);
-        (i === 0 ? featureSlot : rowsSlot).appendChild(c);
-      });
+      var shown = news.filter(function(n){ return cat === "all" || n.cat === cat; }).slice(0, SHOW).map(card);
+      featureSlot.innerHTML = shown[0] || "";
+      rowsSlot.innerHTML = shown.slice(1).join("");
       grid.hidden = !shown.length;
       if(empty) empty.hidden = !!shown.length;
-      if(status) status.textContent = shown.length ? "แสดง " + shown.length + " ข่าว" : "ยังไม่มีข่าวในหมวดนี้";
+      return shown.length;
     }
     buttons.forEach(function(b){
       var cat = b.getAttribute("data-cat");
-      // หมวดที่ยังไม่มีข่าวบนหน้านี้ไม่แสดงปุ่ม
-      b.hidden = cat !== "all" && !cards.some(function(c){ return c.getAttribute("data-cat") === cat; });
-      b.addEventListener("click", function(){ select(cat); });
+      // หมวดที่ยังไม่มีข่าวไม่แสดงปุ่ม
+      b.hidden = cat !== "all" && !news.some(function(n){ return n.cat === cat; });
+      b.addEventListener("click", function(){
+        var n = select(cat);
+        if(status) status.textContent = n ? "แสดง " + n + " ข่าว" : "ยังไม่มีข่าวในหมวดนี้";
+      });
     });
+    select("all");
+  }
+
+  /* ---- Home: กำหนดการรับปริญญา — เลือกวัน + นับถอยหลัง (เวลาไทย) ------------ */
+  function initHomeGrad(){
+    var root = document.querySelector("[data-hp-grad]");
+    if(!root) return;
+    var days = Array.prototype.slice.call(root.querySelectorAll("[data-day]"));
+    var info = root.querySelector("[data-grad-info]");
+    function put(key, v){ root.querySelector("[data-grad-" + key + "]").textContent = v; }
+    function show(b){
+      var d = +b.getAttribute("data-day");
+      var name = b.getAttribute("data-name"), place = b.getAttribute("data-place");
+      days.forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+      put("name", name);
+      put("th", b.getAttribute("data-th"));
+      put("full", b.getAttribute("data-full"));
+      put("place", place);
+      var left = Date.UTC(2027, 0, d) / 864e5 - Math.floor((Date.now() + 252e5) / 864e5);
+      root.querySelector("[data-grad-left]").innerHTML = left > 0
+        ? "<b>" + left + "</b>" + (left === 1 ? "day to go" : "days to go")
+        : left === 0 ? "Today" : "Completed";
+      root.querySelector("[data-grad-cal]").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
+        encodeURIComponent("SWU Commencement: " + name) + "&dates=202701" + d + "/202701" + (d + 1) + "&location=" + encodeURIComponent(place);
+    }
+    days.forEach(function(b){
+      b.addEventListener("click", function(){
+        show(b);
+        info.classList.remove("is-swap");
+        void info.offsetWidth;
+        info.classList.add("is-swap");
+      });
+    });
+    show(days[days.length - 1]);
   }
 
   /* ---- Home: partner map pins -> country panel (data: BAS_PARTNERS) -------- */
@@ -950,7 +1002,8 @@
         ["Department", "fa-building-columns", deptOf(program) ? deptOf(program).th : "", deptOf(program) ? deptOf(program).en : ""],
         ["Curriculum", "fa-book-open", program.curriculum_label, program.curriculum_label_en],
         ["Majors", "fa-layer-group", (program.majors || []).join(" · "), (program.majors_en || []).join(" · ")],
-        ["Credits", "fa-list-check", program.credits ? "ไม่น้อยกว่า " + program.credits + " หน่วยกิต" : "", program.credits ? "At least " + program.credits + " credits" : ""]
+        ["Schedule", "fa-calendar-days", program.schedule || "", program.schedule_en || ""],
+        ["Credits", "fa-list-check", program.credits ? (program.credits_total ? "" : "ไม่น้อยกว่า ") + program.credits + " หน่วยกิต" : "", program.credits ? (program.credits_total ? "" : "At least ") + program.credits + " credits" : ""]
       ].filter(function(f){ return f[2]; })
       .map(function(f){
         return '<div><dt><i class="fa-solid ' + f[1] + '" aria-hidden="true"></i>' + f[0] + '</dt><dd>' + bi(f[2], f[3]) + '</dd></div>';
@@ -969,6 +1022,20 @@
       docsBox.hidden = false;
       var docsNote = root.querySelector("[data-p-docs-note]");
       if(docsNote) docsNote.hidden = true;
+    }
+
+    var philoBox = root.querySelector("[data-p-philosophy]");
+    if(philoBox && program.philosophy){
+      philoBox.querySelector("p").textContent = program.philosophy;
+      philoBox.hidden = false;
+    }
+
+    var coursesBox = root.querySelector("[data-p-courses]");
+    if(coursesBox && program.courses && program.courses.length){
+      root.querySelector("[data-p-courses-list]").innerHTML = program.courses.map(function(c){
+        return '<li>' + escHtml(c) + '</li>';
+      }).join("");
+      coursesBox.hidden = false;
     }
 
     var careerList = root.querySelector("[data-p-careers]");
@@ -1283,7 +1350,25 @@
       '<div class="pf-edu"><h2>ประวัติการศึกษา</h2><p class="pf-h2-en" lang="en">Academic background</p><ul>' + edu + '</ul></div>' +
       (pubs ? '<div class="pf-edu pf-pubs"><h2>ผลงานตีพิมพ์</h2><p class="pf-h2-en" lang="en">Publications</p><ul>' + pubs + '</ul></div>' : '') +
       (facts ? '<div class="pf-facts">' + facts + '</div>' : '') +
+      (P.links && P.links.length ? '<div class="pf-edu pf-links"><h2>โปรไฟล์งานวิจัย</h2><p class="pf-h2-en" lang="en">Research profiles</p><div class="pf-links-row">' + P.links.map(function(l){
+        return '<a class="pf-link" href="' + escHtml(l[1]) + '" target="_blank" rel="noopener" lang="en">' + escHtml(l[0]) + '<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i><span class="sr-only" lang="th"> (เปิดในแท็บใหม่)</span></a>';
+      }).join("") + '</div></div>' : '') +
       backLink;
+  }
+
+  // เนื้อข่าว: "## " = หัวข้อย่อย · "- " = รายการ · ที่เหลือ = ย่อหน้า (URL กลายเป็นลิงก์)
+  function newsBody(lines){
+    var out = "", inList = false;
+    lines.forEach(function(l){
+      var li = l.indexOf("- ") === 0;
+      if(li !== inList){ out += li ? "<ul>" : "</ul>"; inList = li; }
+      var h = l.indexOf("## ") === 0;
+      var t = escHtml(li ? l.slice(2) : h ? l.slice(3) : l).replace(/https?:\/\/[^\s<]+/g, function(u){
+        return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '<span class="sr-only"> (เปิดในแท็บใหม่)</span></a>';
+      });
+      out += li ? "<li>" + t + "</li>" : h ? "<h2>" + t + "</h2>" : "<p>" + t + "</p>";
+    });
+    return out + (inList ? "</ul>" : "");
   }
 
   function newsCard(n){
@@ -1401,6 +1486,11 @@
     setBi("[data-n-title]", a.title, a.title_en);
     var img = root.querySelector("[data-n-img]");
     if(img){ img.src = a.img; img.alt = aTitle; }
+    var body = root.querySelector("[data-n-body]");
+    if(body){
+      body.querySelector("[data-n-text]").innerHTML = newsBody(a.body && a.body.length ? a.body : [a.desc]);
+      body.hidden = false;
+    }
     var src = root.querySelector("[data-n-url]");
     if(src && a.url){ src.href = a.url; src.hidden = false; }
     var rest = news.filter(function(n){ return n !== a; });
